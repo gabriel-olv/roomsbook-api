@@ -16,14 +16,14 @@ public class Reservation {
     private LocalDateTime checkOut;
     private Integer status;
 
-    public Reservation(Long id, Long roomId, Long userId, LocalDateTime checkIn, LocalDateTime checkOut) {
+    public Reservation(Long id, Long roomId, Long userId, LocalDateTime createdAt, LocalDateTime checkIn, LocalDateTime checkOut) {
         if (checkOut.isBefore(checkIn) || checkOut.isEqual(checkIn)) {
             throw new ReservationBusinessException("Check-out must be after check-in.");
         }
-        createdAt = LocalDateTime.now();
         this.id = id;
         this.roomId = roomId;
         this.userId = userId;
+        this.createdAt = createdAt;
         this.checkIn = checkIn;
         this.checkOut = checkOut;
         this.status = ACTIVE.getCode();

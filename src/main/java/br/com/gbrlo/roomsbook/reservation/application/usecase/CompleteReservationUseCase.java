@@ -1,5 +1,5 @@
 package br.com.gbrlo.roomsbook.reservation.application.usecase;
 
 public interface CompleteReservationUseCase {
-    void execute();
+    void execute(Long reservationId);
 }

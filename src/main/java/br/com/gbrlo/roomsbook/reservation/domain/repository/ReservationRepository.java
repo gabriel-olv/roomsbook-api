@@ -1,0 +1,16 @@
+package br.com.gbrlo.roomsbook.reservation.domain.repository;
+
+import br.com.gbrlo.roomsbook.common.domain.pagination.PageParam;
+import br.com.gbrlo.roomsbook.common.domain.pagination.PageResult;
+import br.com.gbrlo.roomsbook.reservation.domain.model.Reservation;
+
+import java.util.Optional;
+
+public interface ReservationRepository {
+
+    Reservation save(Reservation reservation);
+
+    Optional<Reservation> findById(Long reservationId);
+
+    PageResult<Reservation> findAll(PageParam pageParam);
+}
