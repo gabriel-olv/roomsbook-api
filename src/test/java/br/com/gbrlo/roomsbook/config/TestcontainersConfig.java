@@ -1,4 +1,4 @@
-package br.com.gbrlo.roomsbook.user.infrastructure.persistence;
+package br.com.gbrlo.roomsbook.config;
 
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
