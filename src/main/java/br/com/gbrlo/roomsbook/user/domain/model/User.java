@@ -15,6 +15,11 @@ public class User {
         this.name = name;
     }
 
+    public void changeName(String name) {
+        if (name == null || name.isBlank()) return;
+        this.name = name;
+    }
+
     public String getName() {
         return name;
     }

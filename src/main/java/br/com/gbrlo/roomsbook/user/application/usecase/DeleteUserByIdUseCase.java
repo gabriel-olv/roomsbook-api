@@ -1,8 +1,16 @@
 package br.com.gbrlo.roomsbook.user.application.usecase;
 
-import br.com.gbrlo.roomsbook.user.application.model.UserNew;
-import br.com.gbrlo.roomsbook.user.application.model.UserSummary;
+import br.com.gbrlo.roomsbook.user.domain.repository.UserRepository;
 
-public interface DeleteUserByIdUseCase {
-    void execute(Long id);
+public class DeleteUserByIdUseCase {
+
+    private final UserRepository userRepository;
+
+    public DeleteUserByIdUseCase(UserRepository userRepository) {
+        this.userRepository = userRepository;
+    }
+
+    public void execute(Long id) {
+        userRepository.delete(id);
+    }
 }

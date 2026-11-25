@@ -13,6 +13,9 @@ public class UserJpaEntity {
     @Column(length = 100, nullable = false)
     private String name;
 
+    public UserJpaEntity() {
+    }
+
     public UserJpaEntity(Long id, String name) {
         this.id = id;
         this.name = name;
