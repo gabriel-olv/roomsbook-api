@@ -22,6 +22,9 @@ public class RoomJpaEntity {
     @Column(nullable = false)
     private Boolean active;
 
+    public RoomJpaEntity() {
+    }
+
     public RoomJpaEntity(Long id, String name, Integer number, Integer capacity, Boolean active) {
         this.id = id;
         this.name = name;
