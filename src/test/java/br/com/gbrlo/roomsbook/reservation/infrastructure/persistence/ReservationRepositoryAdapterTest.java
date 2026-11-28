@@ -5,6 +5,7 @@ import br.com.gbrlo.roomsbook.common.domain.pagination.PageParamOrder;
 import br.com.gbrlo.roomsbook.config.TestcontainersConfig;
 import br.com.gbrlo.roomsbook.reservation.domain.model.Reservation;
 import br.com.gbrlo.roomsbook.reservation.domain.repository.ReservationRepository;
+import br.com.gbrlo.roomsbook.reservation.util.ReservationConstructor;
 import br.com.gbrlo.roomsbook.room.domain.model.Room;
 import br.com.gbrlo.roomsbook.room.domain.repository.RoomRepository;
 import br.com.gbrlo.roomsbook.room.infrastructure.persistence.RoomRepositoryAdapter;
@@ -19,6 +20,8 @@ import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabas
 import org.springframework.context.annotation.Import;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -47,21 +50,23 @@ class ReservationRepositoryAdapterTest {
 
     private User user;
 
-    private Room room;
+    private List<Room> rooms = new ArrayList<>();
 
     @BeforeEach
     void setUp() {
         user = new User(null, "Oliver Green");
         user = userRepository.save(user);
 
-        room = new Room(null, "Meeting room", 102, 10);
-        room = roomRepository.save(room);
+        var r1 = roomRepository.save(new Room(null, "Meeting room", 102, 10));
+        var r2 =roomRepository.save(new Room(null, "Party room", 120, 500));
+        var r3 =roomRepository.save(new Room(null, "Overnight room", 200, 3));
+        rooms.addAll(List.of(r1, r2, r3));
     }
 
     @Test
     void shouldSaveAReservation() {
         var userId = user.getId();
-        var roomId = room.getId();
+        var roomId = rooms.getFirst().getId();
         var createdAt = LocalDateTime.now();
         var checkIn = LocalDateTime.of(2026, 11, 10, 10, 0);
         var checkOut = LocalDateTime.of(2026, 11, 10, 12, 0);
@@ -76,7 +81,7 @@ class ReservationRepositoryAdapterTest {
     @Test
     void shouldFindAReservation() {
         var userId = user.getId();
-        var roomId = room.getId();
+        var roomId = rooms.getFirst().getId();
         var createdAt = LocalDateTime.now();
         var checkIn = LocalDateTime.of(2026, 11, 10, 10, 0);
         var checkOut = LocalDateTime.of(2026, 11, 10, 12, 0);
@@ -91,19 +96,92 @@ class ReservationRepositoryAdapterTest {
     }
 
     @Test
+    void shouldFindByRoomAndCheckInterval() {
+        arrangeSomeReservations();
+
+        var foundPage = reservationRepository.findByRoomIdAndCheckInterval(
+                rooms.getFirst().getId(),
+                LocalDateTime.of(2026, 1, 10, 7, 0),
+                LocalDateTime.of(2026, 1, 10, 9, 0),
+                new PageParam(0, 1, PageParamOrder.ascendingByField("id")));
+
+        assertNotNull(foundPage);
+        assertEquals(0, foundPage.page());
+        assertEquals(2, foundPage.totalElements());
+        assertEquals(2, foundPage.totalPages());
+        assertThat(foundPage.content()).isNotEmpty();
+        assertThat(foundPage.content().getFirst())
+                .extracting(Reservation::getCheckIn)
+                .isEqualTo(LocalDateTime.of(2026, 1, 10, 7, 0));
+
+        var foundPage2 = reservationRepository.findByRoomIdAndCheckInterval(
+                rooms.getFirst().getId(),
+                LocalDateTime.of(2026, 1, 10, 7, 0),
+                LocalDateTime.of(2026, 1, 10, 9, 0),
+                new PageParam(1, 1, PageParamOrder.ascendingByField("id")));
+
+        assertEquals(1, foundPage2.page());
+        assertEquals(2, foundPage2.totalElements());
+        assertEquals(2, foundPage2.totalPages());
+        assertThat(foundPage2.content()).isNotEmpty();
+        assertThat(foundPage2.content().getFirst())
+                .extracting(Reservation::getCheckIn)
+                .isEqualTo(LocalDateTime.of(2026, 1, 10, 8, 0));
+    }
+
+
+
+    @Test
+    void shouldFindByRoomAndCheckIntervalWithoutCancelled() {
+        arrangeSomeReservations();
+
+        Reservation reservation = reservationRepository.findAll(
+                        new PageParam(0, 1, PageParamOrder.ascendingByField("id")))
+                .content().getFirst();
+        reservation.cancel();
+
+        reservationRepository.save(reservation);
+
+        var foundPage = reservationRepository.findByRoomIdAndCheckInterval(
+                rooms.getFirst().getId(),
+                LocalDateTime.of(2026, 1, 10, 7, 0),
+                LocalDateTime.of(2026, 1, 10, 9, 0),
+                new PageParam(0, 1, PageParamOrder.ascendingByField("id")));
+
+        assertNotNull(foundPage);
+        assertEquals(0, foundPage.page());
+        assertEquals(1, foundPage.totalElements());
+        assertEquals(1, foundPage.totalPages());
+        assertThat(foundPage.content()).isNotEmpty();
+        assertThat(foundPage.content().getFirst())
+                .extracting(Reservation::getCheckIn)
+                .isEqualTo(LocalDateTime.of(2026, 1, 10, 8, 0));
+    }
+
+    private void arrangeSomeReservations() {
+        var checkIn1 = LocalDateTime.of(2026, 1, 10, 7, 0);
+        var checkIn2 = LocalDateTime.of(2026, 1, 10, 8, 0);
+        var checkIn3 = LocalDateTime.of(2026, 1, 10, 8, 0);
+        var res1 = ReservationConstructor.create(rooms.getFirst().getId(), user.getId(), checkIn1, 60L);
+        var res2 = ReservationConstructor.create(rooms.getFirst().getId(), user.getId(), checkIn2, 60L);
+        var res3 = ReservationConstructor.create(rooms.get(1).getId(), user.getId(), checkIn1, 120L);
+        var res4 = ReservationConstructor.create(rooms.get(2).getId(), user.getId(), checkIn3, 120L);
+        reservationRepository.save(res1);
+        reservationRepository.save(res2);
+        reservationRepository.save(res3);
+        reservationRepository.save(res4);
+    }
+
+    @Test
     void shouldFindAllPaginated() {
         var userId = user.getId();
-        var roomId = room.getId();
-        var createdAt = LocalDateTime.now();
+        var roomId = rooms.getFirst().getId();
         var checkIn1 = LocalDateTime.of(2026, 11, 10, 10, 0);
-        var checkOut1 = LocalDateTime.of(2026, 11, 10, 12, 0);
         var checkIn2 = LocalDateTime.of(2026, 11, 10, 13, 0);
-        var checkOut2 = LocalDateTime.of(2026, 11, 10, 15, 0);
         var checkIn3 = LocalDateTime.of(2026, 11, 10, 15, 0);
-        var checkOut3 = LocalDateTime.of(2026, 11, 10, 17, 0);
-        var reservation1 = new Reservation(null, roomId, userId, createdAt, checkIn1, checkOut1);
-        var reservation2 = new Reservation(null, roomId, userId, createdAt, checkIn2, checkOut2);
-        var reservation3 = new Reservation(null, roomId, userId, createdAt, checkIn3, checkOut3);
+        var reservation1 = ReservationConstructor.create(roomId, userId, checkIn1, 120L);
+        var reservation2 = ReservationConstructor.create(roomId, userId, checkIn2, 120L);
+        var reservation3 = ReservationConstructor.create(roomId, userId, checkIn3, 120L);
         reservationRepository.save(reservation1);
         reservationRepository.save(reservation2);
         reservationRepository.save(reservation3);

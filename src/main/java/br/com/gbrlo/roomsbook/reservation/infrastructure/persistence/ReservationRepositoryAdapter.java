@@ -9,6 +9,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 
+import java.time.LocalDateTime;
 import java.util.Optional;
 
 import static br.com.gbrlo.roomsbook.common.infrastructure.util.SpringDataPaginationConverter.getSortDirection;
@@ -32,6 +33,18 @@ public class ReservationRepositoryAdapter implements ReservationRepository {
     public Optional<Reservation> findById(Long reservationId) {
         var entity = reservationJpaRepository.findById(reservationId);
         return entity.map(this::toReservation);
+    }
+
+    @Override
+    public PageResult<Reservation> findByRoomIdAndCheckInterval(Long roomId,
+                                                              LocalDateTime checkId,
+                                                              LocalDateTime checkOut,
+                                                                PageParam pageParam) {
+        Sort.Direction direction = getSortDirection(pageParam.order());
+        Pageable pageable = PageRequest.of(pageParam.page(), pageParam.size(), direction, pageParam.order().field());
+
+        var page = reservationJpaRepository.findByRoomIdAndCheckInterval(roomId, checkId, checkOut, pageable);
+        return pageResultOf(page, this::toReservation);
     }
 
     @Override

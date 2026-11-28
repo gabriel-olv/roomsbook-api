@@ -22,6 +22,6 @@ public class SpringDataPaginationConverter {
         int elements = page.getNumberOfElements();
         int number = page.getNumber();
 
-        return new PageResult(number, elements, totalElements, totalPages, content);
+        return new PageResult<>(number, elements, totalElements, totalPages, content);
     }
 }
