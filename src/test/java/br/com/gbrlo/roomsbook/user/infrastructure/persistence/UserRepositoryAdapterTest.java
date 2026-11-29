@@ -2,6 +2,7 @@ package br.com.gbrlo.roomsbook.user.infrastructure.persistence;
 
 import br.com.gbrlo.roomsbook.common.domain.pagination.PageParam;
 import br.com.gbrlo.roomsbook.common.domain.pagination.PageParamOrder;
+import br.com.gbrlo.roomsbook.config.TestcontainersConfig;
 import br.com.gbrlo.roomsbook.user.domain.model.User;
 import br.com.gbrlo.roomsbook.user.domain.repository.UserRepository;
 import org.junit.jupiter.api.Test;
