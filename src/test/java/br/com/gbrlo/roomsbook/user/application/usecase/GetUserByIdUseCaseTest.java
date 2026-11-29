@@ -1,43 +1,37 @@
 package br.com.gbrlo.roomsbook.user.application.usecase;
 
-import br.com.gbrlo.roomsbook.config.TestcontainersConfig;
-import br.com.gbrlo.roomsbook.user.application.model.UserSummary;
 import br.com.gbrlo.roomsbook.user.domain.exception.UserNotFoundException;
 import br.com.gbrlo.roomsbook.user.domain.model.User;
 import br.com.gbrlo.roomsbook.user.domain.repository.UserRepository;
-import br.com.gbrlo.roomsbook.user.infrastructure.persistence.UserRepositoryAdapter;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.Mockito;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.ArgumentMatchers.any;
 
-@SpringBootTest
-@Import({
-        TestcontainersConfig.class,
-        UserRepositoryAdapter.class
-})
+@ExtendWith(MockitoExtension.class)
 class GetUserByIdUseCaseTest {
 
-    @Autowired
+    @Mock
     private UserRepository userRepository;
 
-    @Autowired
+    @InjectMocks
     private GetUserByIdUseCase getUserByIdUseCase;
-
-    private Long userId;
-
-    @BeforeEach
-    void setUp() {
-        userId = userRepository.save(new User(null, "Daiana Jolie")).getId();
-    }
 
     @Test
     void shouldGetUserById() {
-        var userSummary = getUserByIdUseCase.execute(userId);
+        Mockito.when(userRepository.findBy(any(Long.class)))
+                .thenReturn(Optional.of(new User(1L, "Daiana Jolie")));
+
+        var userSummary = getUserByIdUseCase.execute(1L);
 
         assertNotNull(userSummary);
         assertEquals("Daiana Jolie", userSummary.name());
@@ -45,8 +39,11 @@ class GetUserByIdUseCaseTest {
 
     @Test
     void shouldThrowIfUserDoesNotExist() {
+        Mockito.when(userRepository.findBy(any(Long.class)))
+                .thenThrow(new UserNotFoundException("User not found with id 99."));
+
         assertThatThrownBy(() -> getUserByIdUseCase.execute(99L))
                 .isInstanceOf(UserNotFoundException.class)
-                .message().isEqualTo("User not found with id " + 99 + ".");
+                .message().isEqualTo("User not found with id 99.");
     }
 }

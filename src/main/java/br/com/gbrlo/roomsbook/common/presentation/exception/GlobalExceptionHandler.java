@@ -1,7 +1,7 @@
-package br.com.gbrlo.roomsbook.user.presentation.exception;
+package br.com.gbrlo.roomsbook.common.presentation.exception;
 
 import br.com.gbrlo.roomsbook.user.domain.exception.UserNotFoundException;
-import br.com.gbrlo.roomsbook.user.presentation.exception.model.FieldValidation;
+import br.com.gbrlo.roomsbook.common.presentation.exception.model.FieldValidation;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
