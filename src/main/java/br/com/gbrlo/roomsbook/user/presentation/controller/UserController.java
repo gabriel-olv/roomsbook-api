@@ -6,6 +6,7 @@ import br.com.gbrlo.roomsbook.user.application.model.UserNew;
 import br.com.gbrlo.roomsbook.user.application.model.UserSummary;
 import br.com.gbrlo.roomsbook.user.application.model.UserUpdate;
 import br.com.gbrlo.roomsbook.user.application.usecase.*;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -35,7 +36,7 @@ public class UserController {
     }
 
     @PostMapping
-    public ResponseEntity<Void> create(@RequestBody UserNew userNew) {
+    public ResponseEntity<Void> create(@RequestBody @Valid UserNew userNew) {
         var userSummary = createUserUseCase.execute(userNew);
         var uri = ServletUriComponentsBuilder
                 .fromCurrentRequestUri()
@@ -44,7 +45,7 @@ public class UserController {
     }
 
     @GetMapping
-    public ResponseEntity<PageResult<UserSummary>> getAll(@ModelAttribute PageParam pageParam) {
+    public ResponseEntity<PageResult<UserSummary>> getAll(@ModelAttribute @Valid PageParam pageParam) {
         var pageResult = getAllUsersUseCase.execute(pageParam);
         return ok(pageResult);
     }
@@ -56,7 +57,7 @@ public class UserController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Void> update(@PathVariable Long id, @RequestBody UserUpdate userUpdate) {
+    public ResponseEntity<Void> update(@PathVariable Long id, @RequestBody @Valid UserUpdate userUpdate) {
         updateUserByIdUseCase.execute(id, userUpdate);
         return noContent().build();
     }
