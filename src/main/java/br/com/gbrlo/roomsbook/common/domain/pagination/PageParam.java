@@ -9,6 +9,9 @@ public record PageParam(Integer page, Integer size, PageParamOrder order) {
         if (page < 0) {
             throw new PaginationException("Page must be positive.");
         }
+        if (size == null) {
+            size = 10;
+        }
         if (order == null) {
             order = new PageParamOrder(null, null);
         }

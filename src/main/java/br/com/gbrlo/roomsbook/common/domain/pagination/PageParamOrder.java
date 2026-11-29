@@ -4,7 +4,7 @@ public record PageParamOrder(String field, PageParamDirection direction) {
 
     public PageParamOrder {
         if (field == null) {
-            throw new PaginationException("Field cannot be null.");
+            throw new PaginationException("Pagination order.field cannot be null.");
         }
         if (direction == null) {
             direction = PageParamDirection.ASCENDING;
