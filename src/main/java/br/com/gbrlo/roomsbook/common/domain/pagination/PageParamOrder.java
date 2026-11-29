@@ -1,11 +1,13 @@
 package br.com.gbrlo.roomsbook.common.domain.pagination;
 
-public record PageParamOrder(String field, PageParamDirection direction) {
+import jakarta.validation.constraints.NotBlank;
+
+public record PageParamOrder(
+        @NotBlank(message = "Pagination order.field is required")
+        String field,
+        PageParamDirection direction) {
 
     public PageParamOrder {
-        if (field == null) {
-            throw new PaginationException("Field cannot be null.");
-        }
         if (direction == null) {
             direction = PageParamDirection.ASCENDING;
         }
