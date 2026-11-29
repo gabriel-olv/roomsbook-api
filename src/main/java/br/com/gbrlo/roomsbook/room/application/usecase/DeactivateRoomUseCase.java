@@ -13,7 +13,7 @@ public class DeactivateRoomUseCase {
 
     public void execute(Long roomId) {
         var room = roomRepository.findById(roomId)
-                .orElseThrow(() -> new RoomNotFoundException("Room not found with id " + roomId + "."));
+                .orElseThrow(() -> new RoomNotFoundException(roomId));
 
         room.deactivate();
         roomRepository.save(room);
