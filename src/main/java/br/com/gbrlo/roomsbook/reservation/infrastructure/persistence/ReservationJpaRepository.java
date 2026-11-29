@@ -1,6 +1,5 @@
 package br.com.gbrlo.roomsbook.reservation.infrastructure.persistence;
 
-import br.com.gbrlo.roomsbook.common.domain.pagination.PageResult;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -12,8 +11,17 @@ public interface ReservationJpaRepository extends JpaRepository<ReservationJpaEn
 
     @Query("select r from ReservationJpaEntity r " +
             "where r.roomId = :roomId " +
-            "and r.status <> 2" +
+            "and r.status = 1" +
             "and r.checkIn < :checkOut " +
-            "and r.checkOut > checkIn")
+            "and r.checkOut > :checkIn")
     Page<ReservationJpaEntity> findByRoomIdAndCheckInterval(Long roomId, LocalDateTime checkIn, LocalDateTime checkOut, Pageable pageable);
+
+    @Query("""
+            select case when count(r) > 0 then true else false end
+                from ReservationJpaEntity r
+            where r.roomId = :roomId
+                and r.status = 1
+                and r.checkIn < :checkOut
+                and r.checkOut > :checkIn""")
+    boolean existsReservationWithConflict(Long roomId, LocalDateTime checkIn, LocalDateTime checkOut);
 }

@@ -15,7 +15,8 @@ class ReservationTest {
     void shouldCreateAReservationSuccessfully() {
         var checkIn = LocalDateTime.of(2026, 11, 22, 10, 0);
         var checkOut = LocalDateTime.of(2026, 11, 22, 11, 30);
-        var reservation = new Reservation(1L, 2L, 10L, LocalDateTime.now(), checkIn, checkOut);
+        var status = ReservationStatus.ACTIVE;
+        var reservation = new Reservation(1L, 2L, 10L, LocalDateTime.now(), checkIn, checkOut, status);
 
         assertNotNull(reservation);
         assertEquals(1L, reservation.getId());
@@ -32,12 +33,13 @@ class ReservationTest {
         var checkIn = LocalDateTime.of(2026, 11, 22, 10, 0);
         var checkOut1 = LocalDateTime.of(2026, 11, 22, 10, 0);
         var checkOut2 = LocalDateTime.of(2026, 11, 22, 9, 0);
+        var status = ReservationStatus.ACTIVE;
 
-        assertThatThrownBy(() -> new Reservation(1L, 2L, 10L, createdAt, checkIn, checkOut1))
+        assertThatThrownBy(() -> new Reservation(1L, 2L, 10L, createdAt, checkIn, checkOut1, status))
                 .isInstanceOf(ReservationBusinessException.class)
                 .message().isEqualTo("Check-out must be after check-in.");
 
-        assertThatThrownBy(() -> new Reservation(1L, 2L, 10L, createdAt, checkIn, checkOut2))
+        assertThatThrownBy(() -> new Reservation(1L, 2L, 10L, createdAt, checkIn, checkOut2, status))
                 .isInstanceOf(ReservationBusinessException.class)
                 .message().isEqualTo("Check-out must be after check-in.");
     }
@@ -47,7 +49,8 @@ class ReservationTest {
         var createdAt = LocalDateTime.now();
         var checkIn = LocalDateTime.of(2026, 11, 22, 10, 0);
         var checkOut = LocalDateTime.of(2026, 11, 22, 11, 30);
-        var reservation = new Reservation(1L, 2L, 10L, createdAt, checkIn, checkOut);
+        var status = ReservationStatus.ACTIVE;
+        var reservation = new Reservation(1L, 2L, 10L, createdAt, checkIn, checkOut, status);
 
         reservation.cancel();
 
@@ -59,7 +62,8 @@ class ReservationTest {
         var createdAt = LocalDateTime.now();
         var checkIn = LocalDateTime.of(2026, 11, 22, 10, 0);
         var checkOut = LocalDateTime.of(2026, 11, 22, 11, 30);
-        var reservation = new Reservation(1L, 2L, 10L, createdAt, checkIn, checkOut);
+        var status = ReservationStatus.ACTIVE;
+        var reservation = new Reservation(1L, 2L, 10L, createdAt, checkIn, checkOut, status);
         reservation.complete();
 
         assertThatThrownBy(reservation::cancel)
@@ -72,7 +76,8 @@ class ReservationTest {
         var createdAt = LocalDateTime.now();
         var checkIn = LocalDateTime.of(2026, 11, 22, 10, 0);
         var checkOut = LocalDateTime.of(2026, 11, 22, 11, 30);
-        var reservation = new Reservation(1L, 2L, 10L, createdAt, checkIn, checkOut);
+        var status = ReservationStatus.ACTIVE;
+        var reservation = new Reservation(1L, 2L, 10L, createdAt, checkIn, checkOut, status);
 
         reservation.complete();
 
@@ -84,7 +89,8 @@ class ReservationTest {
         var createdAt = LocalDateTime.now();
         var checkIn = LocalDateTime.of(2026, 11, 22, 10, 0);
         var checkOut = LocalDateTime.of(2026, 11, 22, 11, 30);
-        var reservation = new Reservation(1L, 2L, 10L, createdAt, checkIn, checkOut);
+        var status = ReservationStatus.ACTIVE;
+        var reservation = new Reservation(1L, 2L, 10L, createdAt, checkIn, checkOut, status);
         reservation.cancel();
 
         assertThatThrownBy(reservation::complete)

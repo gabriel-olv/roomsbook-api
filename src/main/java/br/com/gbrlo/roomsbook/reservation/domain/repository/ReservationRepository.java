@@ -13,6 +13,8 @@ public interface ReservationRepository {
 
     Optional<Reservation> findById(Long reservationId);
 
+    boolean existsOverlappingReservation(Long roomId, LocalDateTime checkId, LocalDateTime checkOut);
+
     PageResult<Reservation> findByRoomIdAndCheckInterval(Long roomId, LocalDateTime checkId, LocalDateTime checkOut, PageParam pageParam);
 
     PageResult<Reservation> findAll(PageParam pageParam);

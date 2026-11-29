@@ -30,6 +30,9 @@ public class ReservationJpaEntity {
     @Column(nullable = false)
     private Integer status;
 
+    public ReservationJpaEntity() {
+    }
+
     public ReservationJpaEntity(Long id, Long roomId, Long userId, LocalDateTime createdAt, LocalDateTime checkIn, LocalDateTime checkOut, Integer status) {
         this.id = id;
         this.roomId = roomId;
