@@ -14,7 +14,7 @@ public class UpdateRoomByIdUseCase {
 
     public void execute(Long roomId, RoomUpdate roomUpdate) {
         var room = roomRepository.findById(roomId)
-                .orElseThrow(() -> new RoomNotFoundException("Room not found with id " + roomId + "."));
+                .orElseThrow(() -> new RoomNotFoundException(roomId));
 
         room.changeName(roomUpdate.name());
         roomRepository.save(room);

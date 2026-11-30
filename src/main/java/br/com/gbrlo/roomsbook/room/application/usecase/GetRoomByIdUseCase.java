@@ -14,7 +14,7 @@ public class GetRoomByIdUseCase {
 
     public RoomSummary execute(Long roomId) {
         var room = roomRepository.findById(roomId)
-                .orElseThrow(() -> new RoomNotFoundException("Room not found with id " + roomId + "."));
+                .orElseThrow(() -> new RoomNotFoundException(roomId));
         return RoomSummary.from(room);
     }
 }
