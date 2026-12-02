@@ -7,7 +7,6 @@ import br.com.gbrlo.roomsbook.reservation.application.model.ReservationNew;
 import br.com.gbrlo.roomsbook.reservation.application.model.ReservationSummary;
 import br.com.gbrlo.roomsbook.reservation.application.usecase.*;
 import jakarta.validation.Valid;
-import jakarta.validation.Validator;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -24,7 +23,7 @@ public class ReservationController {
     private final CancelReservationUseCase cancelReservationUseCase;
     private final GetReservationsByRoomIdAndCheckIntervalUseCase getReservationsByRoomIdAndCheckIntervalUseCase;
 
-    public ReservationController(Validator validator,
+    public ReservationController(
             CreateReservationUseCase createReservationUseCase,
             GetReservationByIdUseCase getReservationByIdUseCase,
             CompleteReservationUseCase completeReservationUseCase,
@@ -66,8 +65,8 @@ public class ReservationController {
 
     @GetMapping
     public ResponseEntity<PageResult<ReservationSummary>> getAllByRoomAndCheckInterval(@RequestParam Long roomId,
-                                             @ModelAttribute @Valid CheckInterval interval,
-                                             @ModelAttribute @Valid PageParam pageParam) {
+                                                                                       @ModelAttribute @Valid CheckInterval interval,
+                                                                                       @ModelAttribute @Valid PageParam pageParam) {
         var pageResult = getReservationsByRoomIdAndCheckIntervalUseCase.execute(roomId, interval, pageParam);
         return ok(pageResult);
     }
