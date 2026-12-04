@@ -1,0 +1,58 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    container_name: roomsbook-api
+
+    restart: unless-stopped
+
+    ports:
+      - "8080:8080"
+
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${APP_DB_NAME:-roomsbook}
+      SPRING_DATASOURCE_USERNAME: ${APP_DB_USER}
+      SPRING_DATASOURCE_PASSWORD: ${APP_DB_PASS}
+
+    networks:
+      - roomsbook-net
+
+  db:
+    image: postgres:18
+
+    container_name: roomsbook-postgres
+
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: ${APP_DB_NAME:-roomsbook}
+      POSTGRES_USER: ${APP_DB_USER}
+      POSTGRES_PASSWORD: ${APP_DB_PASS}
+
+    ports:
+      - "5432:5432"
+
+    volumes:
+      - roomsbook-postgres-data:/var/lib/postgresql
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+    networks:
+      - roomsbook-net
+
+volumes:
+  roomsbook-postgres-data:
+    name: roomsbook-postgres-data
+
+networks:
+  roomsbook-net:
+    name: roomsbook-net
+    driver: bridge
