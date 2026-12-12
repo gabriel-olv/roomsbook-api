@@ -3,6 +3,7 @@ package br.com.gbrlo.roomsbook.common.presentation.exception;
 import br.com.gbrlo.roomsbook.common.presentation.exception.model.FieldValidation;
 import br.com.gbrlo.roomsbook.reservation.domain.exception.ReservationBusinessException;
 import br.com.gbrlo.roomsbook.room.domain.exception.RoomNotFoundException;
+import br.com.gbrlo.roomsbook.security.domain.exception.InvalidCredentialsException;
 import br.com.gbrlo.roomsbook.user.domain.exception.UserNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
@@ -72,6 +73,14 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ReservationBusinessException.class)
     ResponseEntity<ProblemDetail> handleReservationBusiness(ReservationBusinessException ex, HttpServletRequest req) {
         var problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
+        problem.setProperty("timestamp", Instant.now());
+        problem.setInstance(URI.create(req.getRequestURI()));
+        return status(problem.getStatus()).body(problem);
+    }
+
+    @ExceptionHandler(InvalidCredentialsException.class)
+    ResponseEntity<ProblemDetail> handleInvalidCredentials(InvalidCredentialsException ex, HttpServletRequest req) {
+        var problem = ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, ex.getMessage());
         problem.setProperty("timestamp", Instant.now());
         problem.setInstance(URI.create(req.getRequestURI()));
         return status(problem.getStatus()).body(problem);
