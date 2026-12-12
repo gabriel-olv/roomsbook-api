@@ -55,7 +55,7 @@ class ReservationRepositoryAdapterTest {
 
     @BeforeEach
     void setUp() {
-        user = new User(null, "Oliver Green");
+        user = new User(null, "Oliver Green", "oliver@email.com", "oliver123");
         user = userRepository.save(user);
 
         var r1 = roomRepository.save(new Room(null, "Meeting room", 102, 10));

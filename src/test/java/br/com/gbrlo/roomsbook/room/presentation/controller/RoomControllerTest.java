@@ -1,6 +1,6 @@
 package br.com.gbrlo.roomsbook.room.presentation.controller;
 
-import br.com.gbrlo.roomsbook.common.config.WebConfig;
+import br.com.gbrlo.roomsbook.common.infrastructure.config.WebConfig;
 import br.com.gbrlo.roomsbook.common.domain.pagination.PageParam;
 import br.com.gbrlo.roomsbook.common.domain.pagination.PageParamOrder;
 import br.com.gbrlo.roomsbook.common.domain.pagination.PageResult;

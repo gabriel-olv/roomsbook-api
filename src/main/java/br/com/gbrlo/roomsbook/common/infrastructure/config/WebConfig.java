@@ -1,4 +1,4 @@
-package br.com.gbrlo.roomsbook.common.config;
+package br.com.gbrlo.roomsbook.common.infrastructure.config;
 
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.bind.annotation.RestController;

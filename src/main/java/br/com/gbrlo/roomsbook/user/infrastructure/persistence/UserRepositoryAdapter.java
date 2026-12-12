@@ -52,10 +52,10 @@ public class UserRepositoryAdapter implements UserRepository {
     }
 
     private UserJpaEntity toEntity(User user) {
-        return new UserJpaEntity(user.getId(), user.getName());
+        return new UserJpaEntity(user.getId(), user.getName(), user.getEmail(), user.getPassword());
     }
 
     private User toUser(UserJpaEntity userJpaEntity) {
-        return new User(userJpaEntity.getId(), userJpaEntity.getName());
+        return new User(userJpaEntity.getId(), userJpaEntity.getName(), userJpaEntity.getEmail(), userJpaEntity.getPassword());
     }
 }

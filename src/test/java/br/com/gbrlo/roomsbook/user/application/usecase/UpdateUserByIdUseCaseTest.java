@@ -28,7 +28,7 @@ class UpdateUserByIdUseCaseTest {
 
     @BeforeEach
     void setUp() {
-        userId = userRepository.save(new User(null, "Mary White")).getId();
+        userId = userRepository.save(new User(null, "Mary White", "mary.w@email.com", "mary123")).getId();
     }
 
     @Test
@@ -38,7 +38,7 @@ class UpdateUserByIdUseCaseTest {
 
     @Test
     void shouldUpdateUser() {
-        updateUserByIdUseCase.execute(userId, new UserUpdate("Mary Black"));
+        updateUserByIdUseCase.execute(userId, new UserUpdate("Mary Black", "mary@email.com", "mary123"));
 
         var retrieved = userRepository.findBy(userId).orElse(null);
 

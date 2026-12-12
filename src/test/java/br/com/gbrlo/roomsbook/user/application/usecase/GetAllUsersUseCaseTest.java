@@ -33,10 +33,10 @@ class GetAllUsersUseCaseTest {
     @Test
     void shouldGetAllUsers() {
         var users = new ArrayList<>(List.of(
-                new User(4L, "Jennifer Chita"),
-                new User(2L, "John Doe"),
-                new User(3L, "Marcus Morrow"),
-                new User(1L, "Oliver Patrick")));
+                new User(4L, "Jennifer Chita", "jennifer@email.com", "jennifer123"),
+                new User(2L, "John Doe", "john@email.com", "john123"),
+                new User(3L, "Marcus Morrow", "marcus@email.com", "marcus123"),
+                new User(1L, "Oliver Patrick", "oliver@email.com", "oliver123")));
         users.sort(Comparator.comparing(User::getId));
         when(userRepository.findAll(any(PageParam.class)))
                 .thenReturn(new PageResult<>(0, 2, 4L, 2, users));
