@@ -3,16 +3,16 @@ package br.com.gbrlo.roomsbook.security.infrastructure.transactional;
 import br.com.gbrlo.roomsbook.common.domain.service.PassEncoder;
 import br.com.gbrlo.roomsbook.security.application.usecase.AuthenticationUseCase;
 import br.com.gbrlo.roomsbook.security.domain.model.AuthenticationUser;
-import br.com.gbrlo.roomsbook.security.domain.repository.AuthenticationCredentialRepository;
+import br.com.gbrlo.roomsbook.security.domain.repository.AuthenticationUserRepository;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 @Component
 public class TransactionalAuthenticationUseCase extends AuthenticationUseCase {
 
-    public TransactionalAuthenticationUseCase(AuthenticationCredentialRepository authenticationCredentialRepository,
+    public TransactionalAuthenticationUseCase(AuthenticationUserRepository authenticationUserRepository,
                                               PassEncoder passEncoder) {
-        super(authenticationCredentialRepository, passEncoder);
+        super(authenticationUserRepository, passEncoder);
     }
 
     @Override

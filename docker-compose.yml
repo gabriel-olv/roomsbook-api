@@ -16,6 +16,15 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${APP_DB_NAME:-roomsbook}
       SPRING_DATASOURCE_USERNAME: ${APP_DB_USER}
       SPRING_DATASOURCE_PASSWORD: ${APP_DB_PASS}
+      SECURITY_JWT_PRIVATEKEY: /run/secrets/private.key
+      SECURITY_JWT_PUBLICKEY: /run/secrets/public.key
+
+    secrets:
+      - source: private_key
+        target: private.key
+
+      - source: public_key
+        target: public.key
 
     networks:
       - roomsbook-net
@@ -56,3 +65,10 @@ networks:
   roomsbook-net:
     name: roomsbook-net
     driver: bridge
+
+secrets:
+  private_key:
+    file: ${JWT_PRIVATE_KEY_PATH:?JWT_PRIVATE_KEY_PATH not defined}
+
+  public_key:
+    file: ${JWT_PUBLIC_KEY_PATH:?JWT_PUBLIC_KEY_PATH not defined}

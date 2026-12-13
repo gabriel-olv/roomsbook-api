@@ -3,6 +3,7 @@ package br.com.gbrlo.roomsbook.security.infrastructure.jwt;
 import br.com.gbrlo.roomsbook.security.domain.model.AuthenticationUser;
 import br.com.gbrlo.roomsbook.security.domain.service.JwtTokenGenerator;
 import br.com.gbrlo.roomsbook.security.domain.service.JwtTokenVerifier;
+import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import org.springframework.stereotype.Service;
 
@@ -44,6 +45,19 @@ public class JwtService implements JwtTokenGenerator, JwtTokenVerifier {
             return true;
         } catch (Exception ex) {
             return false;
+        }
+    }
+
+    public Claims getClaims(String token) {
+        try {
+            return Jwts
+                    .parser()
+                    .verifyWith(jwtKeyProvider.publicKey())
+                    .build()
+                    .parseSignedClaims(token)
+                    .getPayload();
+        } catch (Exception ex) {
+            return null;
         }
     }
 }

@@ -90,4 +90,45 @@ class AuthenticationControllerTest {
                 .statusCode(401);
     }
 
+    @Test
+    void shouldAuthenticateRequestWithValidToken() {
+        var request = """
+                {
+                    "email": "dev.oliver@email.com",
+                    "password": "123"
+                }""";
+
+        var token = (String) given()
+                .port(port)
+                .contentType(ContentType.JSON)
+                .body(request)
+                .when()
+                .post("/api/v1/auth")
+                .then()
+                .statusCode(200)
+                .body("token", notNullValue())
+                .body("type", equalTo("Bearer"))
+                .extract()
+                .path("token");
+
+        given()
+                .port(port)
+                .header("Authorization", "Bearer "+token)
+                .when()
+                .get("/api/v1/rooms?order.field=name")
+                .then()
+                .statusCode(200);
+    }
+
+    @Test
+    void shouldReturnUnauthorizedWhenInvalidToken() {
+
+        given()
+                .port(port)
+                .header("Authorization", "Bearer invalid.jwt.token")
+                .when()
+                .get("/api/v1/rooms?order.field=name")
+                .then()
+                .statusCode(401);
+    }
 }

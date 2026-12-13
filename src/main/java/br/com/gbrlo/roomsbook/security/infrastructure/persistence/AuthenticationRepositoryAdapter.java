@@ -1,7 +1,7 @@
 package br.com.gbrlo.roomsbook.security.infrastructure.persistence;
 
 import br.com.gbrlo.roomsbook.security.domain.model.AuthenticationUser;
-import br.com.gbrlo.roomsbook.security.domain.repository.AuthenticationCredentialRepository;
+import br.com.gbrlo.roomsbook.security.domain.repository.AuthenticationUserRepository;
 import br.com.gbrlo.roomsbook.user.infrastructure.persistence.UserJpaEntity;
 import br.com.gbrlo.roomsbook.user.infrastructure.persistence.UserJpaRepository;
 import org.springframework.stereotype.Repository;
@@ -9,7 +9,7 @@ import org.springframework.stereotype.Repository;
 import java.util.Optional;
 
 @Repository
-public class AuthenticationRepositoryAdapter implements AuthenticationCredentialRepository {
+public class AuthenticationRepositoryAdapter implements AuthenticationUserRepository {
 
     private final UserJpaRepository userJpaRepository;
 
