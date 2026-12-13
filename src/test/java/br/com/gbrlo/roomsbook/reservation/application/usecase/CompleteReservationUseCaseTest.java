@@ -44,7 +44,7 @@ class CompleteReservationUseCaseTest {
             @Autowired ReservationRepository reservationRepository
     ) {
         roomId = roomRepository.save(new Room(null, "Party room #01", 201, 500)).getId();
-        userId = userRepository.save(new User(null, "Bob Brown")).getId();
+        userId = userRepository.save(new User(null, "Bob Brown", "bob.b@email.com", "bob123")).getId();
     }
 
     @BeforeEach

@@ -46,7 +46,7 @@ class CreateReservationUseCaseTest {
             @Autowired ReservationRepository reservationRepository
     ) {
         roomId = roomRepository.save(new Room(null, "Party room", 200, 500)).getId();
-        userId = userRepository.save(new User(null, "Bob Black")).getId();
+        userId = userRepository.save(new User(null, "Bob Black", "bob@email.com", "bob123")).getId();
 
         var res1 = ReservationConstructor.createActive(roomId, userId, LocalDateTime.of(2026, 1, 10, 7, 0), 60L);
         var res2 = ReservationConstructor.createActive(roomId, userId, LocalDateTime.of(2026, 1, 11, 8, 0), 120L);

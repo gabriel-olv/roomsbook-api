@@ -44,7 +44,7 @@ class CancelReservationUseCaseTest {
             @Autowired ReservationRepository reservationRepository
     ) {
         roomId = roomRepository.save(new Room(null, "Party room", 200, 500)).getId();
-        userId = userRepository.save(new User(null, "Bob Black")).getId();
+        userId = userRepository.save(new User(null, "Bob Black", "bob@email.com", "bob123")).getId();
     }
 
     @BeforeEach

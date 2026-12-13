@@ -29,7 +29,7 @@ class GetUserByIdUseCaseTest {
     @Test
     void shouldGetUserById() {
         Mockito.when(userRepository.findBy(any(Long.class)))
-                .thenReturn(Optional.of(new User(1L, "Daiana Jolie")));
+                .thenReturn(Optional.of(new User(1L, "Daiana Jolie", "daiana@email.com", "daiana123")));
 
         var userSummary = getUserByIdUseCase.execute(1L);
 

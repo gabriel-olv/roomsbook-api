@@ -1,9 +1,9 @@
 package br.com.gbrlo.roomsbook.user.presentation;
 
-import br.com.gbrlo.roomsbook.common.config.WebConfig;
 import br.com.gbrlo.roomsbook.common.domain.pagination.PageParam;
 import br.com.gbrlo.roomsbook.common.domain.pagination.PageParamOrder;
 import br.com.gbrlo.roomsbook.common.domain.pagination.PageResult;
+import br.com.gbrlo.roomsbook.common.infrastructure.config.WebConfig;
 import br.com.gbrlo.roomsbook.user.application.model.UserNew;
 import br.com.gbrlo.roomsbook.user.application.model.UserSummary;
 import br.com.gbrlo.roomsbook.user.application.model.UserUpdate;
@@ -57,7 +57,9 @@ class UserControllerTest {
     void shouldCreateUser() {
         var requestBody = """
                 {
-                    "name": "Patrick Houston"
+                    "name": "Patrick Houston",
+                    "email": "patrick@email.com",
+                    "password": "Patrick@123"
                 }
                 """;
 
@@ -74,7 +76,7 @@ class UserControllerTest {
                 .statusCode(201)
                 .header("location", containsString("/api/v1/users/1"));
 
-        Mockito.verify(createUserUseCase).execute(eq(new UserNew("Patrick Houston")));
+        Mockito.verify(createUserUseCase).execute(eq(new UserNew("Patrick Houston", "patrick@email.com", "Patrick@123")));
     }
 
     @Test
@@ -140,7 +142,9 @@ class UserControllerTest {
     void shouldUpdateUser() {
         var requestBody = """
                 {
-                    "name": "Patrick Houston Blue"
+                    "name": "Patrick Houston Blue",
+                    "email": "houston@email.com",
+                    "password": "Houston@123"
                 }
                 """;
         given()
@@ -151,6 +155,6 @@ class UserControllerTest {
             .then()
                 .statusCode(204);
 
-        Mockito.verify(updateUserByIdUseCase).execute(1L, new UserUpdate("Patrick Houston Blue"));
+        Mockito.verify(updateUserByIdUseCase).execute(1L, new UserUpdate("Patrick Houston Blue", "houston@email.com", "Houston@123"));
     }
 }

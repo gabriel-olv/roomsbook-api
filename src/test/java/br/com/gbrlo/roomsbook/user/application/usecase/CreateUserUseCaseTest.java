@@ -1,5 +1,6 @@
 package br.com.gbrlo.roomsbook.user.application.usecase;
 
+import br.com.gbrlo.roomsbook.common.domain.service.PassEncoder;
 import br.com.gbrlo.roomsbook.user.application.model.UserNew;
 import br.com.gbrlo.roomsbook.user.domain.model.User;
 import br.com.gbrlo.roomsbook.user.domain.repository.UserRepository;
@@ -20,17 +21,23 @@ class CreateUserUseCaseTest {
     @Mock
     private UserRepository userRepository;
 
+    @Mock
+    private PassEncoder passEncoder;
+
     @InjectMocks
     private CreateUserUseCase createUserUseCase;
 
     @Test
     void shouldCreateUser() {
-        var userNew = new UserNew("John Doe");
-        Mockito.when(userRepository.save(any(User.class))).thenReturn(new User(1L, "John Doe"));
+        var userNew = new UserNew("John Doe", "john@email.com", "john123");
+        Mockito.when(userRepository.save(any(User.class))).thenReturn(new User(1L, "John Doe", "john@email.com", any(String.class)));
 
         var userSummary = createUserUseCase.execute(userNew);
 
         assertNotNull(userSummary);
         assertEquals("John Doe", userSummary.name());
+
+        Mockito.verify(userRepository).save(any(User.class));
+        Mockito.verify(passEncoder).encode(any(String.class));
     }
 }

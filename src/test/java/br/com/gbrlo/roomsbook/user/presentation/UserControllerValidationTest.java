@@ -1,6 +1,6 @@
 package br.com.gbrlo.roomsbook.user.presentation;
 
-import br.com.gbrlo.roomsbook.common.config.WebConfig;
+import br.com.gbrlo.roomsbook.common.infrastructure.config.WebConfig;
 import br.com.gbrlo.roomsbook.user.application.usecase.*;
 import br.com.gbrlo.roomsbook.user.domain.exception.UserNotFoundException;
 import br.com.gbrlo.roomsbook.user.presentation.controller.UserController;
@@ -15,8 +15,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static io.restassured.module.mockmvc.RestAssuredMockMvc.given;
-import static org.hamcrest.Matchers.equalTo;
-import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.*;
 import static org.mockito.ArgumentMatchers.any;
 
 @WebMvcTest(UserController.class)
@@ -79,9 +78,8 @@ class UserControllerValidationTest {
         .then()
                 .statusCode(400)
                 .body("instance", equalTo("/api/v1/users"))
-                .body("errors", hasSize(1))
-                .body("errors[0].field", equalTo("name"))
-                .body("errors[0].message", equalTo("Name is required"));
+                .body("errors", hasSize(3))
+                .body("errors.field", hasItems("name", "email", "password"));
 
         Mockito.verifyNoInteractions(createUserUseCase);
     }

@@ -28,7 +28,7 @@ class UserRepositoryAdapterTest {
 
     @Test
     void shouldSaveAUser() {
-        var userToSave = new User(null, "Joseph Blue");
+        var userToSave = new User(null, "Joseph Blue", "joseph@email.com", "joseph123");
 
         var savedUser = userRepository.save(userToSave);
 
@@ -39,7 +39,7 @@ class UserRepositoryAdapterTest {
 
     @Test
     void shouldFindAUser() {
-        var userToSave = new User(null, "Joseph Blue");
+        var userToSave = new User(null, "Joseph Blue", "joseph@email.com", "joseph123");
         var savedUser = userRepository.save(userToSave);
         var userIdToFind = savedUser.getId();
 
@@ -51,7 +51,7 @@ class UserRepositoryAdapterTest {
 
     @Test
     void shouldDeleteAUser() {
-        var userToSave = new User(null, "Joseph Blue");
+        var userToSave = new User(null, "Joseph Blue", "joseph@email.com", "joseph123");
         var savedUser = userRepository.save(userToSave);
         var userIdToDelete = savedUser.getId();
 
@@ -65,10 +65,10 @@ class UserRepositoryAdapterTest {
     @Test
     void shouldFindAllPaginated() {
         var pageParam = new PageParam(0, 2, PageParamOrder.descendingByField("name"));
-        var user1 = new User(null, "Joseph Blue");
-        var user2 = new User(null, "Mark Ching");
-        var user3 = new User(null, "John Doe");
-        var user4 = new User(null, "Loren White");
+        var user1 = new User(null, "Joseph Blue", "joseph@email.com", "joseph123");
+        var user2 = new User(null, "Mark Ching", "mark@email.com", "mark123");
+        var user3 = new User(null, "John Doe", "john@email.com", "john123");
+        var user4 = new User(null, "Loren White", "loren@email.com", "loren123");
         saveAll(user1, user2, user3, user4);
 
         var pageResult = userRepository.findAll(pageParam);
