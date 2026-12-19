@@ -26,7 +26,12 @@ public class WebSecurityConfig {
                         sessionConfigurer.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .authorizeHttpRequests(request ->
-                        request.requestMatchers(HttpMethod.POST, "/api/v1/auth").permitAll()
+                                request
+                                        .requestMatchers(HttpMethod.POST, "/api/v1/auth").permitAll()
+                                        .requestMatchers(
+                                                "/v3/api-docs/**",
+                                                "/swagger-ui.html",
+                                                "/swagger-ui/**").permitAll()
                                 .anyRequest().authenticated()
                 )
                 .exceptionHandling(exception ->
