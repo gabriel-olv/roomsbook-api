@@ -12,7 +12,9 @@ public class WebConfig implements WebMvcConfigurer {
 
     @Override
     public void configurePathMatch(PathMatchConfigurer configurer) {
-        configurer.addPathPrefix("/api/{version}", HandlerTypePredicate.forAnnotation(RestController.class));
+        configurer.addPathPrefix("/api/{version}",
+                HandlerTypePredicate.forAnnotation(RestController.class)
+                        .and(HandlerTypePredicate.forBasePackage("org.springdoc").negate()));
     }
 
     @Override
