@@ -50,9 +50,83 @@ docker compose up --build
 
 A API ficará disponível em `http://localhost:8080` e o PostgreSQL será exposto na porta `5432`. O Compose executa a aplicação com o perfil `prod`, que habilita Flyway e valida o esquema do banco. Isso é diferente da execução local com o perfil `dev`, que usa o endereço e as credenciais de banco descritos acima.
 
+## Autenticação
+
+A API usa JWT para autenticar as chamadas. Somente `POST /api/v1/auth` é público; as demais rotas exigem um token válido no cabeçalho `Authorization`. O token expira após 300 segundos.
+
+### Chaves JWT
+
+Gere um par de chaves RSA de 2048 bits com o JDK. Salve o código abaixo como `GenerateJwtKeys.java`:
+
+```java
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.security.KeyPairGenerator;
+
+public class GenerateJwtKeys {
+    public static void main(String[] args) throws Exception {
+        if (args.length != 2) {
+            throw new IllegalArgumentException(
+                    "Uso: java GenerateJwtKeys.java <caminho-chave-privada> <caminho-chave-publica>");
+        }
+
+        var generator = KeyPairGenerator.getInstance("RSA");
+        generator.initialize(2048);
+        var keyPair = generator.generateKeyPair();
+
+        var privateKeyPath = Path.of(args[0]).toAbsolutePath();
+        var publicKeyPath = Path.of(args[1]).toAbsolutePath();
+        Files.createDirectories(privateKeyPath.getParent());
+        Files.createDirectories(publicKeyPath.getParent());
+
+        Files.write(privateKeyPath, keyPair.getPrivate().getEncoded());
+        Files.write(publicKeyPath, keyPair.getPublic().getEncoded());
+    }
+}
+```
+
+Execute indicando os caminhos dos arquivos. O exemplo abaixo grava a chave privada em formato PKCS#8 e a pública em formato X.509, ambos como bytes DER binários (não PEM):
+
+```bash
+java GenerateJwtKeys.java /caminho/seguro/private.key /caminho/seguro/public.key
+chmod 600 /caminho/seguro/private.key
+```
+
+Mantenha a chave privada secreta e fora do controle de versão. Configure `JWT_PRIVATE_KEY_PATH` e `JWT_PUBLIC_KEY_PATH` com os caminhos absolutos correspondentes aos arquivos. Para execução local, exporte essas variáveis antes de iniciar a aplicação:
+
+```bash
+export JWT_PRIVATE_KEY_PATH=/caminho/seguro/private.key
+export JWT_PUBLIC_KEY_PATH=/caminho/seguro/public.key
+```
+
+Com Docker Compose, informe os mesmos caminhos no arquivo `.env` criado a partir de `.env.example`, sem o prefixo `export`. O Compose disponibiliza os arquivos como secrets dentro do container.
+
+### Login
+
+É necessário possuir uma conta já existente para autenticar. Não há cadastro público: `POST /api/v1/users` também exige autenticação, portanto a conta deve ser provisionada previamente.
+
+Envie o e-mail e a senha em `POST /api/v1/auth`:
+
+```bash
+curl -i -X POST http://localhost:8080/api/v1/auth \
+  -H 'Content-Type: application/json' \
+  -d '{"email":"ana@example.com","password":"senha-segura"}'
+```
+
+Uma autenticação bem-sucedida retorna `200 OK` com um token do tipo `Bearer`:
+
+```json
+{
+  "token": "<token-jwt>",
+  "type": "Bearer"
+}
+```
+
+Envie o valor de `token` nas chamadas protegidas usando `Authorization: Bearer <token>`. Após 300 segundos, obtenha um novo token autenticando-se novamente.
+
 ## API
 
-Todas as rotas exigem a versão no caminho e usam o prefixo `/api/v1`. As operações de criação retornam `201 Created` e informam o recurso criado no cabeçalho `Location`; consultas retornam `200 OK` e operações de atualização ou ação retornam `204 No Content`.
+Todas as rotas exigem a versão no caminho e usam o prefixo `/api/v1`. Somente `POST /api/v1/auth` é público; todas as demais rotas exigem um token válido. A ausência de token ou uma falha de autenticação retorna `401 Unauthorized` no formato `ProblemDetail`. Nos exemplos abaixo, substitua `<token>` pelo valor recebido no login. As operações de criação retornam `201 Created` e informam o recurso criado no cabeçalho `Location`; consultas retornam `200 OK` e operações de atualização ou ação retornam `204 No Content`.
 
 ### Usuários
 
@@ -64,12 +138,13 @@ Todas as rotas exigem a versão no caminho e usam o prefixo `/api/v1`. As opera�
 | `PUT` | `/api/v1/users/{id}` | Atualiza os dados do usuário. |
 | `DELETE` | `/api/v1/users/{id}` | Exclui o usuário. |
 
-Exemplo de cadastro:
+Exemplo de cadastro (rota protegida):
 
 ```bash
 curl -i -X POST http://localhost:8080/api/v1/users \
+  -H 'Authorization: Bearer <token>' \
   -H 'Content-Type: application/json' \
-  -d '{"name":"Ana Souza"}'
+  -d '{"name":"Ana Souza","email":"ana@example.com","password":"senha-segura"}'
 ```
 
 ### Quartos
@@ -83,10 +158,11 @@ curl -i -X POST http://localhost:8080/api/v1/users \
 | `DELETE` | `/api/v1/rooms/{id}` | Desativa o quarto. |
 | `PATCH` | `/api/v1/rooms/{id}/activate` | Ativa o quarto. |
 
-Exemplo de cadastro:
+Exemplo de cadastro (rota protegida):
 
 ```bash
 curl -i -X POST http://localhost:8080/api/v1/rooms \
+  -H 'Authorization: Bearer <token>' \
   -H 'Content-Type: application/json' \
   -d '{"name":"Sala Azul","number":101,"capacity":8}'
 ```
@@ -105,6 +181,7 @@ Para criar uma reserva, envie os identificadores do quarto e do usuário e um in
 
 ```bash
 curl -i -X POST http://localhost:8080/api/v1/reservations \
+  -H 'Authorization: Bearer <token>' \
   -H 'Content-Type: application/json' \
   -d '{"roomId":1,"userId":1,"interval":{"checkIn":"2027-01-15T14:00:00","minutes":60}}'
 ```
@@ -112,7 +189,8 @@ curl -i -X POST http://localhost:8080/api/v1/reservations \
 A listagem de reservas exige `roomId`, `checkIn` e `minutes` como parâmetros de consulta. O horário deve estar no presente ou no futuro, e a duração deve ser de pelo menos 10 minutos. Exemplo:
 
 ```bash
-curl 'http://localhost:8080/api/v1/reservations?roomId=1&checkIn=2027-01-15T14:00:00&minutes=60&page=0&size=10&order.field=id&order.direction=ASCENDING'
+curl -H 'Authorization: Bearer <token>' \
+  'http://localhost:8080/api/v1/reservations?roomId=1&checkIn=2027-01-15T14:00:00&minutes=60&page=0&size=10&order.field=id&order.direction=ASCENDING'
 ```
 
 ### Paginação
@@ -121,7 +199,7 @@ As listagens aceitam `page` (página, começando em `0`), `size` (tamanho da pá
 
 ### Erros
 
-Erros tratados pela API usam o formato `ProblemDetail`. A resposta inclui o status HTTP, uma descrição (`detail`), a rota (`instance`) e o instante (`timestamp`). Erros de validação também incluem `errors`, uma lista com o campo e a mensagem de cada problema. Por exemplo:
+Erros tratados pela API usam o formato `ProblemDetail`. Credenciais inválidas no login, assim como a ausência de token ou um token inválido em uma rota protegida, retornam `401 Unauthorized`. A resposta inclui o status HTTP, uma descrição (`detail`), a rota (`instance`) e o instante (`timestamp`). Erros de validação também incluem `errors`, uma lista com o campo e a mensagem de cada problema. Por exemplo:
 
 ```json
 {
